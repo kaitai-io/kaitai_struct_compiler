@@ -252,14 +252,14 @@ class PythonCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
 
   override def universalDoc(doc: DocSpec): Unit = {
     val docStr = doc.summary match {
-      case Some(summary) =>
+      case Some(summary) if summary.nonEmpty =>
         val lastChar = summary.last
         if (lastChar == '.' || lastChar == '\n') {
           summary
         } else {
           summary + "."
         }
-      case None =>
+      case _ =>
         ""
     }
 
@@ -275,7 +275,7 @@ class PythonCompiler(typeProvider: ClassTypeProvider, config: RuntimeConfig)
         s"$extraNewline\n.. seealso::\n${seeAlso.result}"
     }.mkString("\n")
 
-    out.putsLines("", "\"\"\"" + docStr + refStr + "\"\"\"")
+    out.putsLines("", "\"\"\"" + escapeDocstring(docStr + refStr) + "\"\"\"")
   }
 
   override def attrParseHybrid(leProc: () => Unit, beProc: () => Unit): Unit = {
@@ -970,6 +970,20 @@ object PythonCompiler extends LanguageCompilerStatic
     }
 
   def privateMemberName(id: Identifier): String = s"self.${idToStr(id)}"
+
+  private val ReDocstringQuote = "\"(?=\"\"|\"*\\z)".r
+
+  /**
+    * Escapes text for inclusion in a non-raw `"""` docstring, so that it
+    * evaluates to exactly the given text. Quotes are only escaped where they
+    * would otherwise form `"""` or merge with the closing delimiter.
+    * @param text docstring contents
+    * @return escaped docstring contents
+    */
+  def escapeDocstring(text: String): String = {
+    val escaped = text.replace("\\", "\\\\").replace("\r", "\\r").replace("\u0000", "\\x00")
+    ReDocstringQuote.replaceAllIn(escaped, "\\\\\"")
+  }
 
   override def kstreamName: String = "KaitaiStream"
   override def kstructName: String = "KaitaiStruct"
