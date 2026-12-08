@@ -243,7 +243,7 @@ class GraphvizClassCompiler(classSpecs: ClassSpecs, topClass: ClassSpec) extends
 
     out.puts(
       s"<TR><TD>$name</TD>" +
-      "<TD>" +
+      s"""<TD PORT="${name}_type">""" +
       expression(inst.value, currentTable, STYLE_EDGE_VALUE) +
       "</TD></TR>"
     )
