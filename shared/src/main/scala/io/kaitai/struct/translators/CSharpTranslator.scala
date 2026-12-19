@@ -80,7 +80,7 @@ class CSharpTranslator(provider: TypeProvider, importList: ImportList) extends B
   override def doEnumByLabel(enumSpec: EnumSpec, label: String): String =
     s"${enumClass(enumSpec.name)}.${Utils.upperCamelCase(label)}"
   override def doEnumById(enumSpec: EnumSpec, id: String): String =
-    s"((${enumClass(enumSpec.name)}) $id)"
+    s"((${enumClass(enumSpec.name)}) ($id))"
 
   def enumClass(enumTypeAbs: List[String]): String = {
     val enumTypeRel = Utils.relClass(enumTypeAbs, provider.nowClass.name)
